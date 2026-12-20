@@ -1,0 +1,8 @@
+[package]
+name = "hongloumeng-rs"
+version = "0.1.0"
+edition = "2024"
+default-run = "hongloumeng-rs"
+description = "《红楼梦》一百二十回，每回一个可独立运行的中文 Rust 函数"
+repository = "https://github.com/fttawa/hongloumeng-rs"
+publish = false

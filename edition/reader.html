@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>红楼梦.rs</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --paper: #faf7ef;
+      --ink: #262e2c;
+      --dim: #716c60;
+      --line: #ded6c5;
+      --red: #992f25;
+      --jade: #275953;
+      --serif: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      margin: 0;
+      font:
+        15px/1.6 system-ui,
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      background: none;
+      border: 0;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    button:hover,
+    .active {
+      color: var(--red);
+      background: #982f2510;
+    }
+    button:disabled {
+      opacity: 0.34;
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--jade);
+      outline-offset: 1px;
+    }
+    header,
+    nav,
+    .bar,
+    footer,
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header {
+      padding: 14px 4vw;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font: 700 24px var(--serif);
+      letter-spacing: 0.1em;
+    }
+    .brand i {
+      font: italic 20px Georgia;
+      color: var(--red);
+      letter-spacing: 0;
+    }
+    header small {
+      color: var(--dim);
+      letter-spacing: 0.15em;
+      margin-left: 18px;
+    }
+    main {
+      width: min(1180px, 92vw);
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr);
+      margin: 0 auto;
+      gap: clamp(32px, 5vw, 78px);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 30px 14px 10px 0;
+      border-right: 1px solid var(--line);
+    }
+    input,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: transparent;
+      width: 100%;
+      padding: 8px 10px;
+    }
+    select {
+      margin-top: 10px;
+      color: var(--jade);
+    }
+    #count {
+      font-size: 13px;
+      color: var(--dim);
+      margin: 16px 0 8px;
+    }
+    #toc {
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+    #toc button {
+      width: 100%;
+      text-align: left;
+      display: block;
+      padding: 8px 9px;
+      border-left: 2px solid transparent;
+    }
+    #toc .active {
+      border-left-color: var(--red);
+    }
+    #toc b {
+      font: 12px monospace;
+      margin-right: 12px;
+      color: var(--dim);
+    }
+    #toc small {
+      display: block;
+      margin-left: 34px;
+      font-size: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--dim);
+    }
+    article {
+      min-width: 0;
+      padding: 42px 0 60px;
+    }
+    .seal {
+      display: inline-grid;
+      place-content: center;
+      background: var(--red);
+      color: white;
+      font: 16px var(--serif);
+      width: 48px;
+      height: 48px;
+      border: 3px double var(--paper);
+      transform: rotate(-3deg);
+      line-height: 1.08;
+      letter-spacing: 0.15em;
+      text-indent: 0.15em;
+      border-radius: 6px;
+    }
+    #number,
+    .caption {
+      color: var(--red);
+      letter-spacing: 0.16em;
+      font-size: 13px;
+    }
+    h1 {
+      font: 700 clamp(28px, 4vw, 44px)/1.32 var(--serif);
+      letter-spacing: 0.08em;
+      margin: 8px 0 0;
+    }
+    h2 {
+      font: normal 19px/1.65 var(--serif);
+      margin: 14px 0 24px;
+      color: var(--dim);
+    }
+    h2 span {
+      display: inline-block;
+      margin-right: 1em;
+    }
+    .bar {
+      border-block: 1px solid var(--line);
+      padding: 6px 0;
+      margin: 14px 0 25px;
+      flex-wrap: wrap;
+    }
+    .bar button {
+      font-size: 14px;
+    }
+    .bar .active {
+      font-weight: bold;
+    }
+    #save {
+      color: var(--jade);
+    }
+    section {
+      margin: 20px 0;
+    }
+    #poem {
+      white-space: pre-line;
+      font: normal 21px/1.95 var(--serif);
+      margin: 8px 0 24px;
+      letter-spacing: 0.035em;
+    }
+    pre {
+      border-top: 2px solid var(--jade);
+      padding: 20px 22px;
+      background: #efefe5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      tab-size: 4;
+      font:
+        15px/1.78 Consolas,
+        "SFMono-Regular",
+        monospace;
+      color: #253633;
+      margin: 0;
+    }
+    pre i {
+      color: #9a371e;
+      font-style: normal;
+    }
+    pre em {
+      font-style: normal;
+      color: var(--jade);
+      font-weight: bold;
+    }
+    #excerpt,
+    #text {
+      font: 18px/2 var(--serif);
+      text-align: justify;
+      overflow-wrap: anywhere;
+    }
+    #excerpt {
+      padding: 14px 0;
+      margin: 0;
+      color: #4c4d43;
+    }
+    #text p {
+      text-indent: 2em;
+      margin: 0.6em 0;
+    }
+    mark {
+      background: #f2dfaf;
+      color: var(--ink);
+      border-radius: 2px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+      flex-wrap: wrap;
+    }
+    footer button {
+      color: var(--jade);
+    }
+    footer small {
+      color: var(--dim);
+    }
+    #menu {
+      display: none;
+    }
+    #about {
+      color: var(--dim);
+      font-size: 13px;
+      margin-top: 26px;
+    }
+    #about summary {
+      cursor: pointer;
+    }
+    #about p {
+      max-width: 54em;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 820px) {
+      main {
+        width: 90vw;
+        display: block;
+      }
+      #menu {
+        display: block;
+      }
+      header small {
+        display: none;
+      }
+      aside {
+        position: fixed;
+        z-index: 2;
+        top: 64px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--paper);
+        padding: 18px 5vw;
+        display: none;
+        height: auto;
+        border-right: 0;
+        border-top: 1px solid var(--line);
+      }
+      body.open aside {
+        display: flex;
+      }
+      body.open {
+        overflow: hidden;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--paper);
+        height: 64px;
+        padding: 10px 3vw;
+      }
+      article {
+        padding-top: 26px;
+      }
+      h2 {
+        font-size: 17px;
+        margin-bottom: 15px;
+      }
+      #poem {
+        font-size: 19px;
+      }
+      pre {
+        font-size: 14px;
+        padding: 14px;
+      }
+      nav {
+        gap: 2px;
+      }
+      button {
+        padding: 6px 8px;
+      }
+      .brand {
+        font-size: 20px;
+      }
+      .bar {
+        gap: 3px;
+      }
+      .bar button {
+        font-size: 13px;
+        padding: 6px;
+      }
+      .seal {
+        flex-shrink: 0;
+      }
+      footer small {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <span class="brand">红楼梦<i>.rs</i></span
+      ><small>一百二十回 · 程序读本</small>
+    </div>
+    <nav>
+      <button id="menu">目录</button><button id="prev">← 上一回</button><button id="next">下一回 →</button>
+    </nav>
+  </header>
+  <main>
+    <aside>
+      <input id="q" type="search" placeholder="搜回号、词句或 rust:swap" aria-label="搜索全书" /><select
+        id="path"
+        aria-label="选一条线索"
+      ></select>
+      <div id="count"></div>
+      <div id="toc"></div>
+    </aside>
+    <article>
+      <div class="head">
+        <div>
+          <div id="number"></div>
+          <h1></h1>
+        </div>
+        <span class="seal" aria-hidden="true">石頭<br />記印</span>
+      </div>
+      <h2></h2>
+      <div class="bar">
+        <nav>
+          <button data-mode="pair">对照</button><button data-mode="read">改写</button
+          ><button data-mode="text">原文</button>
+        </nav>
+        <button id="save">↓ 保存本回 .rs</button>
+      </div>
+      <section id="output">
+        <div class="caption">运行结果</div>
+        <div id="poem"></div>
+      </section>
+      <pre id="code"></pre>
+      <section id="source">
+        <div class="head">
+          <div class="caption">本回原文选段</div>
+          <button id="jump">在原文中读 ↗</button>
+        </div>
+        <p id="excerpt"></p>
+      </section>
+      <div id="text"></div>
+      <footer>
+        <button id="back">← 上一回</button><small>按 / 搜索　·　← → 翻回</small
+        ><button id="forward">下一回 →</button>
+      </footer>
+      <details id="about">
+        <summary>关于底本与改写</summary>
+        <p>
+          每回取一景，用 Rust 运行出一段文学改写。对话、意象和算例有想象成分。保存的源码附有 main 函数，可用
+          Rust 2024 独立编译。浏览器显示生成读本时的实算结果。
+        </p>
+        <p>
+          简体检索本据曹雪芹《紅樓夢》电子文本第 24264 号整理，录入署名 Wei-yi
+          Kao。合并硬换行，调整分段及部分回目。方框、异文与录入讹误尚存，引用请核对可靠版本。线索菜单可串读相关回目，搜索范围随菜单变化。
+        </p>
+      </details>
+    </article>
+  </main>
+  <script>
+    const book = [/*BOOK*/].map(([name, title, code, out, key, text], i) => ({
+      n: i + 1,
+      name,
+      title,
+      code,
+      out,
+      key,
+      text,
+    }));
+    const $ = (s) => document.querySelector(s),
+      el = (t) => document.createElement(t);
+    const paths = {
+      全书目录: book.map((c) => c.n),
+      "通灵玉 · 从石到石": [1, 3, 8, 25, 29, 35, 94, 95, 116, 117, 120],
+      "木石前盟 · 旧帕与诗稿": [3, 19, 23, 26, 27, 32, 34, 45, 57, 76, 91, 96, 97, 98],
+      "晴雯 · 一声撕扇": [31, 51, 52, 74, 77, 78, 89],
+      "凤姐 · 从掌家到托孤": [6, 13, 14, 15, 44, 55, 68, 72, 101, 105, 110, 113, 114, 119],
+      "诗社 · 从海棠到柳絮": [37, 38, 48, 49, 50, 62, 63, 64, 70, 76],
+      "刘姥姥 · 二十两银子": [6, 39, 40, 41, 42, 113, 119, 120],
+    };
+    for (const label of Object.keys(paths)) $("#path").add(new Option(label, label));
+    let current,
+      mode = "pair",
+      hits = [];
+    const number = (n) => String(n).padStart(3, "0");
+    function mark(node, s, key) {
+      node.replaceChildren();
+      if (!key || !s.includes(key)) {
+        node.textContent = s;
+        return;
+      }
+      const parts = s.split(key);
+      node.append(parts.shift());
+      for (const p of parts) {
+        let m = el("mark");
+        m.textContent = key;
+        node.append(m, p);
+      }
+    }
+    function highlight(s) {
+      const code = $("#code");
+      code.replaceChildren();
+      for (const piece of s.split(
+        /("(?:\\.|[^"\\])*"|\b(?:pub|fn|let|mut|use|match|if|else|struct|enum|impl|for|in|return|break|move)\b)/g,
+      )) {
+        if (!piece) continue;
+        if (piece.startsWith('"') || /^[a-z]+$/.test(piece)) {
+          let token = el(piece.startsWith('"') ? "i" : "em");
+          token.textContent = piece;
+          code.append(token);
+        } else code.append(piece);
+      }
+    }
+    function key() {
+      return $("#q").value.trim();
+    }
+    function list() {
+      const q = key(),
+        rust = q.startsWith("rust:"),
+        byNumber = q.match(/^(?:第)?(\d+)(?:回)?$/),
+        toc = $("#toc");
+      hits = [];
+      toc.replaceChildren();
+      for (const n of paths[$("#path").value]) {
+        const c = book[n - 1];
+        let hint = "";
+        if (q) {
+          if (rust) {
+            let k = q.slice(5);
+            if (!k || !c.code.includes(k)) continue;
+            hint =
+              c.code
+                .split("\n")
+                .find((x) => x.includes(k))
+                ?.trim() || "";
+          } else if (byNumber) {
+            if (n !== +byNumber[1]) continue;
+          } else {
+            let s = [c.name, c.title, c.out, c.text].find((x) => x.includes(q));
+            if (!s) continue;
+            let i = s.indexOf(q);
+            hint = s.slice(Math.max(i - 6, 0), i + 16);
+          }
+        }
+        hits.push(n);
+        let b = el("button"),
+          label = el("b");
+        label.textContent = number(n);
+        b.append(label, c.name);
+        b.dataset.n = n;
+        if (hint) {
+          let small = el("small");
+          mark(small, hint, rust ? q.slice(5) : q);
+          b.append(small);
+        }
+        b.onclick = () => choose(n);
+        toc.append(b);
+      }
+      $("#count").textContent = hits.length ? `${hits.length} 回${q ? "匹配" : ""}` : "没有匹配的回目";
+      active();
+    }
+    function active() {
+      let toc = $("#toc");
+      for (const b of toc.children) b.classList.toggle("active", +b.dataset.n === current?.n);
+      const b = $("#toc .active");
+      if (b) {
+        let y = b.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+        if (y < 0 || y + b.offsetHeight > toc.clientHeight) toc.scrollTop += y - toc.clientHeight / 2;
+      }
+    }
+    function menu(open) {
+      document.body.classList.toggle("open", open);
+      $("#menu").textContent = open ? "关闭" : "目录";
+      if (open) active();
+    }
+    function choose(n) {
+      menu(false);
+      $("#path").blur();
+      $("#q").blur();
+      if (location.hash === "#" + n) render();
+      else location.hash = n;
+    }
+    function move(dir) {
+      let seq = paths[$("#path").value],
+        i = seq.indexOf(current.n);
+      if (i === -1) {
+        seq = paths["全书目录"];
+        i = current.n - 1;
+      }
+      return seq[i + dir];
+    }
+    function render() {
+      current = book[Number(location.hash.slice(1)) - 1] || book[0];
+      let c = current,
+        q = key();
+      const k = q && !/^(?:第)?\d+回?$/.test(q) && c.text.includes(q) ? q : c.key;
+      document.title = `${c.name} · 红楼梦.rs`;
+      $("#number").textContent = `第 ${number(c.n)} 回`;
+      $("h1").textContent = c.name;
+      $("h2").replaceChildren();
+      for (let line of c.title.split("　")) {
+        let s = el("span");
+        s.textContent = line;
+        $("h2").append(s);
+      }
+      for (const b of document.querySelectorAll("[data-mode]")) {
+        b.classList.toggle("active", b.dataset.mode === mode);
+        b.setAttribute("aria-pressed", b.dataset.mode === mode);
+      }
+      $("#output").hidden = mode === "text";
+      $("#source").hidden = $("#code").hidden = mode !== "pair";
+      $("#text").hidden = mode !== "text";
+      mark($("#poem"), c.out, q);
+      if (q.startsWith("rust:") && c.code.includes(q.slice(5))) mark($("#code"), c.code, q.slice(5));
+      else highlight(c.code);
+      let i = c.text.indexOf(k),
+        start = Math.max(0, i - 75),
+        end = Math.min(c.text.length, i + k.length + 98);
+      mark(
+        $("#excerpt"),
+        (start ? "…" : "") + c.text.slice(start, end) + (end < c.text.length ? "…" : ""),
+        k,
+      );
+      $("#text").replaceChildren();
+      if (mode === "text")
+        for (const paragraph of c.text.split("\n")) {
+          let p = el("p");
+          mark(p, paragraph, k);
+          $("#text").append(p);
+        }
+      for (const [id, dir] of [
+        ["prev", -1],
+        ["next", 1],
+        ["back", -1],
+        ["forward", 1],
+      ]) {
+        const n = move(dir),
+          b = $("#" + id);
+        b.disabled = !n;
+        b.onclick = () => n && choose(n);
+        if (["back", "forward"].includes(id))
+          b.textContent =
+            dir < 0 ? (n ? "← " + book[n - 1].name : "卷首") : n ? book[n - 1].name + " →" : "卷终";
+      }
+      active();
+      scrollTo(0, 0);
+    }
+    $("#q").oninput = list;
+    $("#q").onkeydown = (e) => {
+      if (!e.isComposing && e.key === "Enter" && hits.length) choose(hits[0]);
+    };
+    $("#path").onchange = () => {
+      $("#q").value = "";
+      list();
+      choose(hits[0]);
+    };
+    $("#menu").onclick = () => menu(!document.body.classList.contains("open"));
+    for (const b of document.querySelectorAll("[data-mode]"))
+      b.onclick = () => {
+        mode = b.dataset.mode;
+        render();
+      };
+    $("#jump").onclick = () => {
+      mode = "text";
+      render();
+      $("#text mark")?.scrollIntoView({ block: "center" });
+    };
+    $("#save").onclick = () => {
+      const c = current,
+        rs = `// 第${c.n}回　${c.title}\n${c.code}\n\nfn main() {\n    println!("{}", ${c.name}());\n}\n`;
+      let a = el("a");
+      a.download = `ch${number(c.n)}.rs`;
+      a.href = URL.createObjectURL(new Blob([rs], { type: "text/plain;charset=utf-8" }));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    onhashchange = render;
+    onkeydown = (e) => {
+      if (e.key === "Escape") {
+        menu(false);
+        $("#q").blur();
+        return;
+      }
+      if (e.ctrlKey || e.altKey || e.metaKey || ["INPUT", "SELECT"].includes(e.target.tagName)) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        if (getComputedStyle($("#menu")).display !== "none") menu(true);
+        $("#q").focus();
+        $("#q").select();
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        let n = move(e.key === "ArrowLeft" ? -1 : 1);
+        if (n) choose(n);
+      }
+    };
+    list();
+    render();
+  </script>
+</html>
